@@ -51,3 +51,9 @@ Format: decision / why / rejected / consequences and what would reopen it.
 - **Why:** The owner uses the glasses with only a controller.
 - **Rejected:** A separate console mode bolted on later.
 - **Consequences:** Every feature needs a controller path before it counts as done. Text entry needs an on-screen keyboard and voice input. The hardware is a Steam Controller; do not depend on Steam running to read it.
+
+## ADR-009: The prototype drives unmodified DriftWM from outside (2026-12-27)
+- **Decision:** Controller support and view behaviour live in our own program, `pad`, which controls DriftWM over its IPC. We neither fork DriftWM nor write a compositor before the stop gate (ADR-007).
+- **Why:** It tests the idea at the lowest cost, and keeps our code under ADR-002's license because no GPL code is copied or linked.
+- **Rejected for now:** Writing a Smithay compositor (large, before knowing if the idea holds); forking DriftWM (license and maintenance cost, not needed yet).
+- **Consequences:** Pointing needs a kernel virtual mouse, because DriftWM has no virtual pointer. `pad` depends on DriftWM's IPC format, tested with commit `0a4a29a`. The final compositor is decided after the gate; see R4 in `RESEARCH.md`.

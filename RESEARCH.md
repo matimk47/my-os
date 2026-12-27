@@ -7,7 +7,7 @@ Log findings under the item's heading with links and dates. When an item is conc
 | R1 | Precedence and state model (modes, freeze, Keep Awake, toggles) | P0 | Partial (ADR-004) | High |
 | R2 | Alpine/musl vs glibc boundary | P0 | **Concluded** (ADR-003) | High |
 | R3 | NVIDIA tower and dual-boot safety with Artix | P0 | GPU done; boot and disk open | High |
-| R4 | Build vs reuse: compositor and core apps | P0 | Open | High |
+| R4 | Build vs reuse: compositor and core apps | P0 | Prototype settled (ADR-009); final compositor open | High |
 | R5 | Privilege, init, sandbox and update architecture | P0 | Open | High |
 | R6 | Laptop and XR display constraints | P1 | Open | Medium |
 | R7 | Licensing, AI policy, launch hygiene | P1 | Partial (ADR-002) | High (legal/public) |
@@ -52,7 +52,17 @@ GPU part concluded (ADR-003). NVK still trails NVIDIA's driver in most games: ht
 Open: boot path (C2), LVM volume and rollback layout, building the NVIDIA module against the chosen kernel, keeping a fallback entry. Limine filesystems: https://github.com/Limine-Bootloader/Limine
 
 ## R4: build vs reuse
-Where custom ownership pays off, and where existing libraries avoid multi-month detours. Include the cost of a Smithay compositor against an existing compositor plus a custom shell. Leads: Smithay has `drm_syncobj` support (`src/wayland/drm_syncobj`), while niri's explicit sync issue #843 was still open on 2026-12-27. That matters on NVIDIA (gotcha 7). First question now: write the canvas on Smithay, or fork DriftWM (`docs/spatial.md`)?
+Where custom ownership pays off, and where existing libraries avoid multi-month detours. Include the cost of a Smithay compositor against an existing compositor plus a custom shell. Leads: Smithay has `drm_syncobj` support (`src/wayland/drm_syncobj`), while niri's explicit sync issue #843 was still open on 2026-12-27. That matters on NVIDIA (gotcha 7).
+
+Findings, 2026-12-27:
+- DriftWM 0.24.0 is ~247,000 lines of Rust including a large test suite, almost all by one author with AI. It has output management, screencopy, a virtual keyboard whose keys trigger bindings, and IPC for view, focus and windows. Each output is its own camera on the canvas, which is what the glasses panels need.
+- A search of its source found no virtual pointer protocol, and no way to create virtual outputs on request was seen. The glasses and separate streaming sessions need both, so an unmodified DriftWM is probably not enough in the end.
+- Rewriting that coverage is the expensive option. **Leaning:** after the stop gate, a small GPL fork in its own repo, or upstreaming the two features, with our own programs outside it over IPC. Decide after the owner's verdict.
+
+Steam Controller (2026), from the v7.3 source of `drivers/hid/hid-steam.c`:
+- The kernel driver reports sticks, triggers, both touchpads and all buttons as an ordinary gamepad.
+- It reports nothing while another program, such as Steam, has the raw device open. Steam is then expected to offer its own virtual Xbox pad (unverified here).
+- With the default `lizard_mode=1` it starts as a mouse and keyboard. Holding Menu for about half a second switches to gamepad mode, and back. my-os should set `lizard_mode=0`.
 
 ## R5: privilege, init, sandbox, updates
 Simplest model supporting three-state toggling, staged boot, decoupled kernel updates and easy rollback. Init candidates: OpenRC, custom PID 1, and dinit (which the owner's Artix already runs). Devuan packages sysvinit, OpenRC and runit; dinit was not in its index. Also decide whether `glibc-box` survives as an optional sandbox, and how a local and a streaming session run side by side (`docs/spatial.md`).

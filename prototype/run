@@ -1,0 +1,9 @@
+#!/bin/sh
+# Opens the canvas prototype in an ordinary window. Needs a built DriftWM and `pad`.
+# LAB holds both builds: $LAB/target/release/driftwm and $LAB/target-pad/release/pad.
+here=$(dirname "$(readlink -f "$0")")
+lab=${LAB:-/mnt/diskct/my-os-lab}
+export PATH="$lab/target-pad/release:$PATH"
+export TERMINAL="${CANVAS_TERMINAL:-kitty}" LAUNCHER="${CANVAS_LAUNCHER:-wofi --show drun}"
+cd "$HOME" || exit 1
+exec "$lab/target/release/driftwm" --backend winit --config "$here/canvas.toml" "$@"
