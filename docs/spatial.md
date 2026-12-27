@@ -38,7 +38,9 @@ First reaction to DriftWM: "cool", with these changes. All are requirements for 
 4. Keys move focus exactly one window in a direction, like switching workspaces, and center it.
 5. "Maybe": after a second at rest, focus and center the nearest app. On trial; must be easy to turn off.
 
-**ran:** all five work in DriftWM through settings plus a small IPC helper in the local lab folder (`canvas-ctl`). Checked with 11 windows on a grid; drift was only set to 0, not tested by hand. Choices made there: the overview takes the nine windows nearest the focused one; zoom stops at 200%; settling is off while zoomed out and never triggers without a prior movement. On uneven layouts the overview is a bounding box, not a tidy grid.
+6. Panning must work at every zoom, including when windows cover the whole screen. DriftWM's nested defaults fail this: they only pan on empty canvas, and Alt + drag moves the window. The lab config now pans with Alt + drag or a middle drag anywhere, and moves windows with Alt + Shift + drag.
+
+**ran:** the first five work in DriftWM through settings plus a small IPC helper in the local lab folder (`canvas-ctl`). Checked with 11 windows on a grid; drift was only set to 0, not tested by hand. Choices made there: the overview takes the nine windows nearest the focused one; zoom stops at 200%; settling is off while zoomed out, never triggers without a prior movement, and waits until the pointer rests too. A button held perfectly still for a second still triggers it, because DriftWM does not report buttons; our own version must check that. On uneven layouts the overview is a bounding box, not a tidy grid.
 
 ## Glasses (VITURE Pro 2)
 **Already working**, in the owner's own Android client on a Galaxy S24+ (Kotlin plus a Rust core; separate project, read 2026-12-27):
