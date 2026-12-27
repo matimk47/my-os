@@ -9,7 +9,7 @@ The owner uses Artix + Hyprland, builds games in Rust/Bevy and plays on Steam. T
 Goal: one minimal, drift-free OS for a power tower and a battery-first laptop, with VITURE Pro 2 XR glasses support. Laptop ambition: better battery life than a MacBook Air M5.
 
 ## North stars (ranked; earlier wins conflicts)
-1. **Coherent, predictable control.** The user always knows what is running, which mode is active, and why. Manual intent is never silently overridden.
+1. **Coherent, predictable control.** The user always knows what is running, which mode is active, and why. Manual intent is never silently overridden, including for power: the user owns their power use, and the system informs rather than decides.
 2. **Real efficiency and calm responsiveness.** Judge by measurements: watts, idle wakeups, memory, heat/noise, time to usable screen.
 3. **Low drift, long-term maintainability.** Core small enough for one human director plus AI developers to understand, pin, update and recover.
 4. **One design across form factors.** Tower and laptop differ by profile, never by fork.
@@ -28,7 +28,7 @@ Goal: one minimal, drift-free OS for a power tower and a battery-first laptop, w
 ## Concepts to define before coding (all open; R1 unless noted)
 - **Power mode:** what belongs in a mode and what stays outside it?
 - **Process states On / Frozen / Off:** what happens to audio, unsaved state, network and child processes when frozen?
-- **Keep Awake:** window, app or system scope? Which timers and actions does it block?
+- **Keep Awake:** scope settled (ADR-004). Open: lid close, low battery, child processes, default for new apps.
 - **Override precedence:** mode switch vs manual toggle vs reboot vs hotplug.
 - **Staged boot (R5):** minimum for Stage 0? Contents of Stage 1? Behaviour when Stage 1 fails?
 - **Shell-app integration (R4):** state shared by core apps; how do boxed or non-integrated apps degrade?
@@ -40,6 +40,6 @@ Draft behaviour for these is in `docs/ux-spec.md`.
 ## Exit criteria: research to development
 - [ ] Every P0 item in `RESEARCH.md` has an evidence-backed conclusion logged in `DECISIONS.md`
 - [ ] The concepts above are defined with no known contradictions
-- [ ] Tower inventory recorded (hardware done; must-have apps need owner confirmation, Q1)
+- [x] Tower inventory recorded (`docs/hardware/tower.md`, `docs/apps.md`)
 - [ ] License, AI policy and privacy-scrubbing standard chosen (license done: ADR-002)
 - [ ] First vertical slice agreed: the smallest end-to-end thing that proves the architecture on real hardware

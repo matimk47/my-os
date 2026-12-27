@@ -36,7 +36,9 @@ Freeze by default for background apps.
 A PSI guard (`/proc/pressure/memory`) kills the least recently used frozen slices before thrashing or OOM.
 
 ## Keep Awake
-Enforced by the compositor whether or not the app supports Wayland idle-inhibit or D-Bus: holds the idle/sleep lock, blocks dimming and blanking, exempts the slice from freezing.
+Per app: it keeps running (ADR-004). Enforced whether or not the app supports Wayland idle-inhibit or D-Bus: exempts its slice from freezing and prevents system sleep. The screen may still dim and blank.
+
+**Screen on** is a separate setting that blocks dimming and blanking. It has no keybind yet.
 
 ## Power modes
 | Profile | Mode | Behaviour |

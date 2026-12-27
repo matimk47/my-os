@@ -24,6 +24,12 @@ Boots via the "Artix Limine" EFI entry; an older "Artix" entry and "UEFI OS" als
 | Disk | Use | State |
 |---|---|---|
 | Samsung 990 PRO 2 TB | ESP; Artix root 593 GB ext4; games 1.2 TB ext4 | root 97% full (19 GB available); games 88% |
-| Crucial P3 2 TB | LVM: 1.5 TB and 297.5 GB ext4 volumes | 65% and 90% full |
+| Crucial P3 2 TB | LVM: 1.5 TB and 297.5 GB ext4 volumes | `diskct`: 59% full, 612 GB free (re-measured later that day); other: 90% |
 
-The partitions appear to fill both disks. The 1.5 TB LVM volume has the most free space, but shrinking it means unmounting it and resizing ext4: back up first, owner approval required. Unallocated space inside the LVM group was not checked (needs root).
+## Space for my-os
+The owner chose **`diskct`** (1.5 TB ext4 in LVM on the Crucial P3) on 2026-12-27. That approves the location, not the operation: confirm with the owner right before resizing.
+
+- It holds live data: game libraries, a rescue copy of an old system, project backups and a loop-mounted build cache. Check backups and unmount first.
+- my-os gets a new logical volume, so the partition table does not change. Check first whether the volume group already has free extents (needs root); if so, no shrink is needed.
+- Otherwise: `e2fsck`, shrink ext4 below the target, shrink the volume, then grow ext4 to fit. The wrong order destroys data.
+- Until then, use a VM disk image file on this volume. That needs no resize. The VM cannot use the NVIDIA card while Artix drives the display with it.

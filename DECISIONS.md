@@ -15,3 +15,15 @@ Format: decision / why / rejected / consequences and what would reopen it.
 - **Why:** The owner's planned choice; matches Rust convention. A public repo without a license grants no reuse rights.
 - **Rejected:** GPL family (the plan avoids mixing it into core); no license.
 - **Consequences:** Dependencies need an allowlist (`cargo-deny`) from the first crate. Easy to change only while there are no outside contributors.
+
+## ADR-003: Host is Devuan stable (glibc) with NVIDIA's open module and userspace (2026-12-27)
+- **Decision:** Replace the planned Alpine/musl host with Devuan stable (6 Excalibur, Debian 13 base). The tower uses `nvidia-open` plus NVIDIA's userspace from day one, and the NVIDIA card drives the display. Kernel and GPU driver update separately from the pinned base.
+- **Why:** The owner wants NVIDIA working from the start. The driver failed to load on Alpine and passed on Devuan (R2). Devuan keeps the plan's other goals: frozen releases, no systemd. The owner's required apps are mostly glibc builds with Debian packages.
+- **Rejected:** Alpine (driver does not load); compositor in a glibc root on Alpine (two libcs to maintain for no gain); nouveau + NVK (slower in published benchmarks); display on the iGPU (needs cable change, adds cross-GPU copies); Void glibc (rolling; runner-up); Debian (systemd; fallback, since packages are shared).
+- **Consequences:** Larger base than Alpine. Steam/Lutris can run on the host, so `glibc-box` is no longer needed for libc reasons (R5 decides whether a sandbox remains). Init is still open (R5). Reopen if the driver fails on real boot with modesetting, or if a laptop battery test shows the base itself costs power.
+
+## ADR-004: Keep Awake means "this app keeps running" (2026-12-27)
+- **Decision:** Keep Awake is per app and stops that app being frozen or suspended. Keeping the screen on is a separate setting. Neither implies the other.
+- **Why:** Owner's answer.
+- **Rejected:** One toggle that also blocks dimming and blanking.
+- **Consequences:** The system must not sleep while an app is kept awake, but the screen may blank. Lid close, low battery and child processes remain open (R1).

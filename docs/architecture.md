@@ -1,15 +1,16 @@
 # Planned architecture
 
-**Working assumptions from the owner's notes, not decisions.** Research may overturn any row; promote to an ADR once proven.
+Rows citing an ADR are decided. The rest are **working assumptions from the owner's notes**; research may overturn them.
 
 | Layer | Plan | Reason | Tested by |
 |---|---|---|---|
-| Host | Alpine stable, musl; never edge | Tiny, pinned against drift | R2, C1 |
+| Host | Devuan stable, glibc | Pinned against drift, no systemd, runs NVIDIA's driver | ADR-003 |
+| GPU (tower) | `nvidia-open` + NVIDIA userspace, pinned as a matched pair | Works from day one | ADR-003 |
 | Kernel | Upstream stable/mainline, updated separately from userspace | Stable userspace ABI. Previous kernel and modules always selectable. | R5 |
-| Init, seat | OpenRC or tiny custom PID 1, plus seatd; no systemd/elogind | Single-purpose daemons | R5 |
-| Compositor, shell | Own Rust compositor on Smithay | Tiling, bar, boot dash, mode cue and Keep Awake in one stack; replaces Hyprland + Astal | R4, C1 |
+| Init, seat | OpenRC, runit or tiny custom PID 1, plus seatd; no systemd/elogind | Single-purpose daemons | R5 |
+| Compositor, shell | Own Rust compositor on Smithay | Tiling, bar, boot dash, mode cue and Keep Awake in one stack; replaces Hyprland + Astal | R4 |
 | IPC | One Unix-socket protocol (`ipc-proto`) + `control-d`; JSON lines or compact binary | One typed schema for all core apps | R4 |
-| glibc apps | `glibc-box`: Rust wrapper on bubblewrap, no daemon; `gcompat` for trivial CLI binaries | Steam/Proton, 32-bit and stubborn binaries at zero idle cost | R2 |
+| App sandbox | `glibc-box`, a daemonless bubblewrap wrapper. Its libc purpose is gone (ADR-003); may remain as an optional sandbox. | Keep 32-bit and proprietary apps contained | R5 |
 | Repo | One Cargo workspace, one lockfile | Atomic IPC edits | ADR-001 |
 | Form factors | `.toml` profiles plus runtime probing of `/sys/class/power_supply/`, `/sys/class/drm/` and GPU type | Never fork | R6 |
 | Licensing | `MIT OR Apache-2.0`, `cargo-deny` | Matches Rust ecosystem | ADR-002 |
@@ -21,7 +22,7 @@ Create directories only when they get real content.
 core/ipc-proto       shared IPC types
 core/compositor      compositor, bar, boot dash, Keep Awake
 core/control-d       modes, cgroup.freeze, daemon toggles, PSI guard
-core/glibc-box       bwrap wrapper for the glibc rootfs
+core/glibc-box       optional bwrap sandbox (pending R5)
 apps/reader          zero-JS web, EPUB/PDF/Markdown
 apps/files           zero-indexer file explorer
 apps/settings-panel  On / Frozen / Off toggles

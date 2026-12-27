@@ -7,10 +7,10 @@ Numbers are stable; other docs refer to them. From the owner's notes, so verify 
 3. **Frozen sockets die.** Long freezes kill TCP/TLS sessions. Auto-apply Keep Awake during downloads and file copies.
 4. **RAM hoarding.** The PSI guard must kill LRU frozen slices before OOM, especially at 16 GB.
 5. **Firewall before network.** Load the nftables baseline in Stage 0, before Stage 1 enables any interface.
-6. **NVIDIA lockstep.** Host module version must match boxed userspace; rebuild the module before changing the default boot entry.
+6. **NVIDIA lockstep.** Module and userspace versions must match exactly, including any copy inside a sandbox; rebuild the module before changing the default boot entry.
 7. **NVIDIA Wayland flicker and lockout.** Implement `linux-drm-syncobj-v1` early; keep Ctrl+Alt+F2 working.
 8. **Kernel anti-cheat** games will not run in glibc-box in any setup.
-9. **glibc-box identity.** Match UID/GID, isolate per-app XDG config/cache, forward URLs with the `xdg-open` shim, check `CONFIG_USER_NS=y` and device nodes.
+9. **Sandbox identity (if glibc-box stays).** Match UID/GID, isolate per-app XDG config/cache, forward URLs with the `xdg-open` shim, check `CONFIG_USER_NS=y` and device nodes.
 10. **XR unplug or suspend.** Re-enable the internal screen if no external display remains; re-clamp window and cursor coordinates.
 11. **Input and localization.** Wire XKB, dead keys/AltGr (Polish) and fallback/emoji fonts early, in compositor, reader, files and terminal.
 12. **Shared ESP space.** Two systems' kernels fill it fast. Keep kernels elsewhere or cap at 2-3. See conflict C2 in `RESEARCH.md`.
