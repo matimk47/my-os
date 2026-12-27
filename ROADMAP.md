@@ -2,9 +2,9 @@
 
 ## Now
 - **State (2026-12-27):** Direction set: a spatial, controller-driven, multi-user desktop (ADR-007, ADR-008). Base OS chosen (ADR-003).
-- **Built:** step 2, first version: `prototype/`, a controller layer on DriftWM (ADR-009). Not yet tried with the physical controller.
+- **Built:** step 2, first version: `prototype/`, a controller layer on DriftWM (ADR-009). The owner tried it with the Steam Controller on 2026-12-27: "works great"; pointer speed and zoom changed after that.
 - **Next:** fix what the owner finds; then the on-screen keyboard, the biggest gap for controller-only use. Then the stop gate.
-- **Waiting on owner:** try `prototype/run` with the Steam Controller. They confirmed the changed DriftWM feels good (2026-12-27), panning included. No separate verdict yet on settling after a second.
+- **Waiting on owner:** retry with the new zoom and slower pointer. They confirmed the changed DriftWM feels good (2026-12-27), panning included. No separate verdict yet on settling after a second.
 
 ## Order of work (ADR-007)
 1. **Try existing projects.** DriftWM nested in a window on Artix, built outside the repo. Record what feels good or bad in `docs/spatial.md`.

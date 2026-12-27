@@ -11,8 +11,8 @@ struct Pad {
     range: HashMap<u16, (f64, f64)>,
     /// Steam-style touchpads: HAT0/HAT1 are the pads and HAT2 the triggers, not a d-pad.
     steam: bool,
-    touch: (i32, i32),
-    last_touch: Option<(i32, i32)>,
+    left: Touch,
+    right: Touch,
     hat: (i32, i32),
 }
 
@@ -87,8 +87,8 @@ impl Devices {
                 dev,
                 range,
                 steam,
-                touch: (0, 0),
-                last_touch: None,
+                left: Touch::default(),
+                right: Touch::default(),
                 hat: (0, 0),
             };
             if self.grabbed {
@@ -165,8 +165,10 @@ impl Pad {
             Abs::ABS_HAT2X if self.steam => out.push(Input::Axis(Axis::Rt, unit)),
             Abs::ABS_Z if !self.steam => out.push(Input::Axis(Axis::Lt, unit)),
             Abs::ABS_RZ if !self.steam => out.push(Input::Axis(Axis::Rt, unit)),
-            Abs::ABS_HAT1X if self.steam => self.touch.0 = v,
-            Abs::ABS_HAT1Y if self.steam => self.touch.1 = v,
+            Abs::ABS_HAT0X if self.steam => self.left.at.0 = v,
+            Abs::ABS_HAT0Y if self.steam => self.left.at.1 = v,
+            Abs::ABS_HAT1X if self.steam => self.right.at.0 = v,
+            Abs::ABS_HAT1Y if self.steam => self.right.at.1 = v,
             Abs::ABS_HAT0X if !self.steam => {
                 hat(self.hat.0, v, Button::Left, Button::Right, out);
                 self.hat.0 = v;
@@ -179,19 +181,32 @@ impl Pad {
         }
     }
 
-    /// The pad reports where the finger is, and exactly (0, 0) without one.
     fn touched(&mut self, out: &mut Vec<Input>) {
-        let now = (self.touch != (0, 0)).then_some(self.touch);
-        if let (Some(a), Some(b)) = (self.last_touch, now)
-            && a != b
-        {
-            // The kernel does not flip the pads' y axis as it does the sticks', so up is positive.
-            out.push(Input::Pad(
-                (b.0 - a.0) as f64 / 65534.0,
-                (a.1 - b.1) as f64 / 65534.0,
-            ));
+        if let Some((x, y)) = self.right.moved() {
+            out.push(Input::Pad(x, y));
         }
-        self.last_touch = now;
+        if let Some((_, y)) = self.left.moved()
+            && y != 0.0
+        {
+            out.push(Input::Swipe(y));
+        }
+    }
+}
+
+/// A touchpad. It reports where the finger is, and exactly (0, 0) without one.
+#[derive(Default)]
+struct Touch {
+    at: (i32, i32),
+    last: Option<(i32, i32)>,
+}
+
+impl Touch {
+    /// Movement since the last report, in pad widths, y down.
+    fn moved(&mut self) -> Option<(f64, f64)> {
+        let now = (self.at != (0, 0)).then_some(self.at);
+        let (a, b) = (std::mem::replace(&mut self.last, now)?, now?);
+        // The kernel does not flip the pads' y axis as it does the sticks', so up is positive.
+        (a != b).then(|| ((b.0 - a.0) as f64 / 65534.0, (a.1 - b.1) as f64 / 65534.0))
     }
 }
 
@@ -247,5 +262,19 @@ mod tests {
     fn letters_match_the_kernel_codes() {
         assert_eq!(button(K(0x133)), Some(Button::X));
         assert_eq!(button(K(0x134)), Some(Button::Y));
+    }
+    #[test]
+    fn landing_a_finger_does_not_jump() {
+        let mut t = Touch {
+            at: (30000, 30000),
+            last: None,
+        };
+        assert_eq!(t.moved(), None);
+        t.at.1 = 0;
+        assert!(t.moved().unwrap().1 > 0.4);
+        t.at = (0, 0);
+        assert_eq!(t.moved(), None);
+        t.at = (-30000, 0);
+        assert_eq!(t.moved(), None);
     }
 }

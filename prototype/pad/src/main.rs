@@ -26,8 +26,10 @@ const SETTLE: Duration = Duration::from_secs(1);
 /// Screen pixels per second at full tilt.
 const PAN_SPEED: f64 = 2600.0;
 const POINT_SPEED: f64 = 1500.0;
-/// Wheel notches per second at full tilt.
-const SCROLL_SPEED: f64 = 18.0;
+/// Zoom at full tilt, as a power of e per second.
+const ZOOM_SPEED: f64 = 1.5;
+/// Letting go this close to 100% lands on it, where text is sharp.
+const ZOOM_SNAP: f64 = 0.08;
 
 fn settle_off() -> PathBuf {
     format!(
@@ -78,6 +80,9 @@ struct App {
     /// Where the stick has moved the view to, while it is tilted.
     pan: Option<Point>,
     zoom: f64,
+    zooming: bool,
+    /// Whether the current swipe scrolls an app, and when it last moved.
+    scrolling: Option<(bool, Instant)>,
     last_tick: Instant,
     /// When the view last moved, and where the pointer was; cleared once settled.
     moved: Option<(Instant, Point)>,
@@ -96,6 +101,8 @@ impl App {
             mapper: Mapper::default(),
             pan: None,
             zoom: s.zoom,
+            zooming: false,
+            scrolling: None,
             last_tick: Instant::now(),
             moved: None,
             seen: (s.camera, s.zoom),
@@ -153,7 +160,7 @@ impl App {
         }
     }
 
-    /// Lines: `btn A 1`, `axis Lx 0.8`, `pad 0.1 0`, `wait 300`.
+    /// Lines: `btn A 1`, `axis Lx 0.8`, `pad 0.1 0`, `swipe 0.1`, `touchpads 1`, `wait 300`.
     fn script(mut self) -> Result<()> {
         let mut events = Events::new(Ipc::connect()?)?;
         for line in std::io::stdin().lines() {
@@ -171,6 +178,8 @@ impl App {
                     self.input(Input::Axis(a, num(2)?))?;
                 }
                 Some("pad") => self.input(Input::Pad(num(1)?, num(2)?))?,
+                Some("swipe") => self.input(Input::Swipe(num(1)?))?,
+                Some("touchpads") => self.mapper.has_pad = num(1)? != 0.0,
                 Some("wait") => {
                     let end = Instant::now() + Duration::from_millis(num(1)? as u64);
                     while Instant::now() < end {
@@ -244,6 +253,7 @@ impl App {
                     Ok(())
                 }
             },
+            Out::Scroll(n) => self.scroll(n),
             Out::Point(x, y) => match &mut self.pointer {
                 Some(p) => p.point(x, y),
                 None => {
@@ -258,6 +268,7 @@ impl App {
         for out in self.mapper.reset() {
             self.output(out)?;
         }
+        self.stop_zoom()?;
         self.stop_pan()
     }
 
@@ -270,9 +281,52 @@ impl App {
         Ok(())
     }
 
+    fn stop_zoom(&mut self) -> Result<()> {
+        if !std::mem::take(&mut self.zooming) {
+            return Ok(());
+        }
+        let now = self.ipc.state()?.zoom;
+        self.zoom = if (now - 1.0).abs() < ZOOM_SNAP {
+            1.0
+        } else {
+            now
+        };
+        self.ipc.zoom(self.zoom)
+    }
+
+    fn scroll(&mut self, notches: f64) -> Result<()> {
+        let on_app = match self.scrolling {
+            Some((on, at)) if at.elapsed() < Duration::from_millis(300) => on,
+            _ => self.ipc.pointer_on_app()?,
+        };
+        self.scrolling = Some((on_app, Instant::now()));
+        if !on_app {
+            return Ok(());
+        }
+        match &mut self.pointer {
+            Some(p) => p.scroll(notches),
+            None => {
+                println!("scroll {notches:.1}");
+                Ok(())
+            }
+        }
+    }
+
     fn tick(&mut self) -> Result<()> {
         let dt = self.last_tick.elapsed().as_secs_f64().min(0.05);
         self.last_tick = Instant::now();
+        let zoom = self.mapper.zoom();
+        if zoom == 0.0 {
+            self.stop_zoom()?;
+        } else {
+            if !self.zooming {
+                self.zoom = self.ipc.state()?.zoom;
+                self.zooming = true;
+            }
+            self.zoom = (self.zoom * (zoom * ZOOM_SPEED * dt).exp())
+                .clamp(drift::MIN_ZOOM, drift::MAX_ZOOM);
+            self.ipc.zoom(self.zoom)?;
+        }
         let (x, y) = self.mapper.pan();
         if (x, y) == (0.0, 0.0) {
             self.stop_pan()?;
@@ -281,7 +335,9 @@ impl App {
                 Some(p) => p,
                 None => {
                     let s = self.ipc.state()?;
-                    self.zoom = s.zoom;
+                    if !self.zooming {
+                        self.zoom = s.zoom;
+                    }
                     s.camera
                 }
             };
@@ -290,15 +346,9 @@ impl App {
             self.pan = Some(to);
             self.ipc.camera(to)?;
         }
-        let (x, y) = self.mapper.right();
+        let (x, y) = self.mapper.point();
         if (x, y) != (0.0, 0.0) {
-            if self.mapper.has_pad {
-                if let Some(p) = &mut self.pointer {
-                    p.scroll(-y * SCROLL_SPEED * dt)?;
-                }
-            } else {
-                self.output(Out::Point(x * POINT_SPEED * dt, y * POINT_SPEED * dt))?;
-            }
+            self.output(Out::Point(x * POINT_SPEED * dt, y * POINT_SPEED * dt))?;
         }
         self.settle()
     }

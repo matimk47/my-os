@@ -35,6 +35,8 @@ pub enum Input {
     Axis(Axis, f64),
     /// Finger movement on the right pad, in pad widths (y down).
     Pad(f64, f64),
+    /// Finger movement along the left pad, in pad heights (down is positive).
+    Swipe(f64),
 }
 
 /// What the desktop is showing when an input arrives.
@@ -70,17 +72,21 @@ pub enum Out {
     Tap(Key),
     Click(Mouse, bool),
     Point(f64, f64),
+    /// Wheel notches, up is positive.
+    Scroll(f64),
 }
 
 const DEADZONE: f64 = 0.15;
 const TRIGGER_ON: f64 = 0.5;
 const TRIGGER_OFF: f64 = 0.3;
 /// Pixels for one swipe across the whole right pad.
-const PAD_PIXELS: f64 = 1400.0;
+const PAD_PIXELS: f64 = 700.0;
+/// Wheel notches for one swipe along the whole left pad.
+const SWIPE_NOTCHES: f64 = 10.0;
 
 #[derive(Default)]
 pub struct Mapper {
-    /// Has a right touchpad: then the right stick scrolls instead of pointing.
+    /// Has touchpads for pointing and scrolling: then the right stick zooms without LB.
     pub has_pad: bool,
     shift: bool,
     left: (f64, f64),
@@ -103,12 +109,25 @@ impl Mapper {
     pub fn pan(&self) -> (f64, f64) {
         curve(self.left)
     }
-    pub fn right(&self) -> (f64, f64) {
-        curve(self.right)
+    /// Zoom speed, in is positive. Independent of the pointer, and of what is under it.
+    pub fn zoom(&self) -> f64 {
+        if self.has_pad || self.shift {
+            -curve((0.0, self.right.1)).1
+        } else {
+            0.0
+        }
+    }
+    /// The right stick points only where no touchpad can.
+    pub fn point(&self) -> (f64, f64) {
+        if self.has_pad || self.shift {
+            (0.0, 0.0)
+        } else {
+            curve(self.right)
+        }
     }
     /// A stick is tilted, so the main loop has to tick.
     pub fn moving(&self) -> bool {
-        self.pan() != (0.0, 0.0) || self.right() != (0.0, 0.0)
+        self.pan() != (0.0, 0.0) || self.point() != (0.0, 0.0) || self.zoom() != 0.0
     }
     /// The hand is doing something: the view must not settle.
     pub fn busy(&self) -> bool {
@@ -142,6 +161,7 @@ impl Mapper {
         match input {
             Input::Axis(a, v) => self.axis(a, v),
             Input::Pad(x, y) => vec![Out::Point(x * PAD_PIXELS, y * PAD_PIXELS)],
+            Input::Swipe(y) => vec![Out::Scroll(-y * SWIPE_NOTCHES)],
             Input::Button(Button::Lb, down) => {
                 self.shift = down;
                 vec![]
@@ -312,5 +332,25 @@ mod tests {
         assert!((x - 1.0).abs() < 1e-9 && y == 0.0);
         let (x, y) = curve((1.0, 1.0));
         assert!((x.hypot(y) - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn right_stick_zooms_with_touchpads_and_points_without() {
+        let mut m = Mapper {
+            has_pad: true,
+            ..Default::default()
+        };
+        m.input(Input::Axis(Axis::Ry, -1.0), DESK);
+        assert_eq!((m.zoom(), m.point()), (1.0, (0.0, 0.0)));
+        m.has_pad = false;
+        assert_eq!((m.zoom(), m.point()), (0.0, (0.0, -1.0)));
+        press(&mut m, Button::Lb, DESK);
+        assert_eq!((m.zoom(), m.point()), (1.0, (0.0, 0.0)));
+    }
+
+    #[test]
+    fn swiping_up_scrolls_up() {
+        let mut m = Mapper::default();
+        assert_eq!(m.input(Input::Swipe(-0.5), DESK), [Out::Scroll(5.0)]);
     }
 }
