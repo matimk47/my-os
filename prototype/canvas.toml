@@ -1,0 +1,30 @@
+# DriftWM settings for the canvas prototype. `pad` must be on PATH; prototype/run sets that up.
+autostart = ["pad"]
+
+[input.keyboard]
+layout = "pl"
+
+[navigation]
+drift = 0            # stop at once when the hand stops
+
+[zoom]
+max = 2.0
+min = 0.05
+
+[keybindings]
+"mod+left" = "center-nearest left"
+"mod+right" = "center-nearest right"
+"mod+up" = "center-nearest up"
+"mod+down" = "center-nearest down"
+"mod+w" = "spawn pad overview"
+"mod+z" = "spawn pad zoom"
+"mod+s" = "spawn pad settle-toggle"
+"mod+shift+w" = "zoom-to-fit"
+
+[mouse.on-window]
+"middle" = "pan-viewport"          # a click without a drag still reaches the app
+"alt+left" = "pan-viewport"
+"alt+shift+left" = "move-window"
+
+[mouse.on-canvas]
+"middle" = "pan-viewport"

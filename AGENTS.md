@@ -18,6 +18,7 @@ Then only what the task needs:
 | `docs/architecture.md` | Planned stack and repo layout. Assumptions, not decisions. |
 | `docs/ux-spec.md` | Look, keybinds, modes, process states |
 | `docs/spatial.md` | Canvas, console, glasses and 3D views; several people at once |
+| `prototype/README.md` | The canvas and controller prototype: running, testing, controls |
 | `docs/gotchas.md` | Numbered traps. Check before designing a subsystem. |
 | `docs/apps.md` | Apps the owner needs, and their status |
 | `docs/hardware/tower.md` | Verified inventory of the dev/test machine |
