@@ -1,0 +1,6 @@
+# Owner's original notes: contain personal context, local only. Content is reorganized in tracked docs.
+/notes/
+/target/
+/bugreports/
+.env*
+.claude/settings.local.json

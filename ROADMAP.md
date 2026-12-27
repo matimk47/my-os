@@ -1,0 +1,58 @@
+# Roadmap
+
+## Now
+- **State (2026-12-27):** Repo set up, owner's notes organized, tower inventoried. No research item concluded.
+- **Next:** R3 + R2, starting with conflict C1 in `RESEARCH.md`; it can overturn the host OS choice.
+- **Waiting on owner:** `QUESTIONS.md`. None block R3/R2 desk research.
+
+Phases 0-6 come from the owner's plan and assume the stack in `docs/architecture.md`. Research may change them.
+
+## Phase 0: tower testbed
+Requires the exit criteria in `PROJECT_ANCHOR.md`. (The public repo was created early at the owner's request.)
+- `deny.toml` and CI: cargo check, clippy, test, cargo-deny
+- ~100 GB dual-boot partition, Btrfs suggested (`@`, `@home`, `@snapshots`). Artix untouched as fallback.
+- Minimal Alpine stable, Nouveau + NVK, seatd, OpenRC, dev-only SSH, working VT switch (Ctrl+Alt+F2)
+- **Exit:** clean dual boot, Artix untouched, CI green
+
+## Phase 1: IPC, compositor skeleton, telemetry
+- `ipc-proto`; compositor with tiling, bar, XKB including dead keys/AltGr, fallback fonts, VT escape, `linux-drm-syncobj-v1`; `control-d` hardware probing
+- `bugreport` (Super+Shift+B): dmesg, error logs, watts, PC8/PC10 if available, wakeup sources, active profile, one-line note; `--redact` runs before saving
+- `scripts/bench.sh` logs power, C-states, wakeups, RAM and Stage 0/1 boot times to `docs/baseline.md`
+- **Exit:** smooth terminal launch and workspace switching; reproducible baseline
+
+## Phase 2: modes, freeze, Keep Awake, staged boot
+- Behaviour per `docs/ux-spec.md`: staged boot and dash, three-state panel, PSI guard, Keep Awake, power modes as `.toml` profiles
+- **Exit:** modes, overrides, freezing and Keep Awake all follow the settled precedence rules
+
+## Phase 3: glibc-box, gaming, core apps
+- `glibc-box` on bwrap:
+  - pinned glibc rootfs downloaded on demand to `/var/lib/glibc-box/` (0 MB if never used); early shortcut: bind-mount the Artix partition read-only
+  - matched UID/GID, per-app XDG config/cache, `xdg-open` shim over IPC, explicit `/dev/dri`, `/dev/nvidia*`, `/dev/input`, uinput; needs `CONFIG_USER_NS=y`
+  - each boxed process in its own host cgroup v2 slice, so Freeze and Keep Awake work the same
+- GPU: move to `nvidia-open` plus matching userspace in the box, module rebuilt by `scripts/build-kernel.sh` before reboot. **Blocked by conflict C1.**
+- Apps (lf/yazi as stopgaps):
+  - `reader`: Tier A zero-JS HTML/RSS/Markdown and pure-black EPUB/PDF. Tier B full browser is sandboxed, on demand, frozen on close.
+  - `files`: no indexer, scans on open; hands docs to reader, video to mpv, `.exe`/proprietary to glibc-box; shows sandbox and bind-mount permissions; auto Keep Awake during transfers
+  - mpv with hardware decode (VA-API on x86; v4l2m2m/stateless on ARM); remote desktop via waypipe, Moonlight/Sunshine or FreeRDP over Wi-Fi/WireGuard
+- **Exit:** Bevy development and Steam gaming usable daily; core apps share IPC
+
+## Phase 4: staged updates, public loop
+- `scripts/snapshot-update.sh`: stage into a new Btrfs snapshot or A/B slot, plain-English notes with expected watt/RAM impact, "update ready" indicator, apply on reboot, previous snapshot selectable
+- Daily-drive beside Artix; triage redacted bug reports
+- Public milestone with reproducible numbers, honest scope and small `good first issue` items. Post on X only if the owner wants.
+- **Exit:** multi-week tower use and at least one verified rollback
+
+## Phase 5: laptop
+Starts when hardware is bought or borrowed.
+- Same repo with `profiles/laptop.toml` and `kernel/laptop.config`
+- Strip modules and debug symbols; tune cpufreq/schedutil, cpuidle, EAS, zram, LTO, `-march`; daemons on efficiency cores, bursts on P-cores
+- Track PC8/PC10 residency and PCIe/NVMe/Wi-Fi ASPM. One bad device blocking PC10 can waste ~1-2 W.
+- XR glasses rules: `docs/ux-spec.md`
+- Battery suite vs stock OS, optionally with an inline USB power meter: screen-off Wi-Fi idle (60 min); and 30 min each of static black text at fixed low brightness, local 1080p hardware-decoded mpv, light browsing, XR output
+- **Exit:** verified improvement over the stock OS; compare with the M5 targets in `docs/hardware/laptops.md`
+
+## Phase 6: hardening and extras (deferred)
+- Per-app seccomp-bpf, Landlock, separate mount/net/PID namespaces, single-purpose privileged daemons with no ambient root
+- nftables plus local DNS filtering; traffic batching to cut radio tail states
+- Optional rclone (`drive.readonly`, only on Wi-Fi/charger, user's own OAuth credentials)
+- Optional Nova + NVK on the tower; optional phone revival
