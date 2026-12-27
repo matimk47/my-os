@@ -2,15 +2,15 @@
 
 ## Now
 - **State (2026-12-27):** Direction set: a spatial, controller-driven, multi-user desktop (ADR-007, ADR-008). Base OS chosen (ADR-003).
-- **Next:** Step 1 below; collect the owner's reaction to DriftWM. Then step 2.
-- **Waiting on owner:** try DriftWM; Q10.
+- **Next:** R4 (write our canvas on Smithay, or fork DriftWM), then step 2 below. Requirements from the owner's first DriftWM trial are in `docs/spatial.md`.
+- **Waiting on owner:** second DriftWM trial with their changes added; is settling after a second good or annoying?
 
 ## Order of work (ADR-007)
 1. **Try existing projects.** DriftWM nested in a window on Artix, built outside the repo. Record what feels good or bad in `docs/spatial.md`.
 2. **Prototype** our canvas with a Steam Controller, in a window on Artix. Settle R4 first: write our own, or fork.
    **Stop gate:** the owner decides whether it beats Hyprland.
 3. **Base OS:** finish R5 and R3, then Phase 0 and Phase 4's update system on Devuan.
-4. **Activities and separate users**, including a second local seat.
+4. **Activities and separate users**, including a second person streaming their own session.
 5. **Glasses view, then the 3D world.**
 
 The phases below come from the owner's original plan and hold the detail. Where their order differs, the list above wins.

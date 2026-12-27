@@ -57,6 +57,8 @@ Per app: it keeps running (ADR-004). Enforced whether or not the app supports Wa
 - **Dash:** `booting: [✓ fw] [✓ net] [✓ audio] [… sync] [· browser-warm]`, hides when done. Failure/retry display is open.
 
 ## XR glasses (VITURE Pro 2, DP Alt Mode)
+These rules are for a direct cable. The current streaming setup is in `docs/spatial.md`.
+
 Hotplug turns the internal panel fully off (optional dark trackpad surface). 1920x1080 at 60 Hz on battery, 120 Hz on external power. On unplug or wake, always restore the internal panel and clamp windows and cursor.
 
 ## Later ideas

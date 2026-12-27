@@ -55,7 +55,7 @@ Open: boot path (C2), LVM volume and rollback layout, building the NVIDIA module
 Where custom ownership pays off, and where existing libraries avoid multi-month detours. Include the cost of a Smithay compositor against an existing compositor plus a custom shell. Leads: Smithay has `drm_syncobj` support (`src/wayland/drm_syncobj`), while niri's explicit sync issue #843 was still open on 2026-12-27. That matters on NVIDIA (gotcha 7). First question now: write the canvas on Smithay, or fork DriftWM (`docs/spatial.md`)?
 
 ## R5: privilege, init, sandbox, updates
-Simplest model supporting three-state toggling, staged boot, decoupled kernel updates and easy rollback. Init candidates: OpenRC, custom PID 1, and dinit (which the owner's Artix already runs). Devuan packages sysvinit, OpenRC and runit; dinit was not in its index. Also decide whether `glibc-box` survives as an optional sandbox, and how two local seats work (`docs/spatial.md`).
+Simplest model supporting three-state toggling, staged boot, decoupled kernel updates and easy rollback. Init candidates: OpenRC, custom PID 1, and dinit (which the owner's Artix already runs). Devuan packages sysvinit, OpenRC and runit; dinit was not in its index. Also decide whether `glibc-box` survives as an optional sandbox, and how a local and a streaming session run side by side (`docs/spatial.md`).
 
 ## R6: laptop and XR
 Lunar Lake, future ARM64, cheap test laptop; sleep states; DP Alt Mode hotplug; battery metrics. Data: `docs/hardware/laptops.md`.

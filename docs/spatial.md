@@ -29,18 +29,39 @@ Minecraft: Java Edition rewritten in Rust, LGPL-3.0-or-later; needs an owned cop
 - **Shape if we do it:** our core stays the compositor and passes window images to a small Horizon mod, which returns input. Horizon is never the compositor.
 - Waylandcraft cannot be used with Horizon: it is a Java mod.
 
-## Glasses
-- Today they show a Moonlight stream from the tower; they are not plugged into it.
-- VITURE's SDK lists the Pro 2 as rotation tracking only (3DoF), with a Linux library. https://www.viture.com/en-SG/developer/glasses-sdk/glasses
-- **Consequence:** the tower cannot see head movement over Moonlight. Windows that stay put need either the glasses wired to the PC, or the device they are plugged into to send head data or do the rotation itself. Which device that is matters (Q10). Without it, the console view over Moonlight still works.
-- Head tracking redraws constantly, so it costs power whenever active.
+## Canvas behaviour the owner wants (2026-12-27)
+First reaction to DriftWM: "cool", with these changes. All are requirements for our prototype.
+
+1. The view stops the moment the hand stops. No drift.
+2. A shortcut zooms in on one window.
+3. A shortcut zooms out to a 3x3 of windows, or fewer if fewer exist.
+4. Keys move focus exactly one window in a direction, like switching workspaces, and center it.
+5. "Maybe": after a second at rest, focus and center the nearest app. On trial; must be easy to turn off.
+
+**ran:** all five work in DriftWM through settings plus a small IPC helper in the local lab folder (`canvas-ctl`). Checked with 11 windows on a grid; drift was only set to 0, not tested by hand. Choices made there: the overview takes the nine windows nearest the focused one; zoom stops at 200%; settling is off while zoomed out and never triggers without a prior movement. On uneven layouts the overview is a bounding box, not a tidy grid.
+
+## Glasses (VITURE Pro 2)
+**Already working**, in the owner's own Android client on a Galaxy S24+ (Kotlin plus a Rust core; separate project, read 2026-12-27):
+
+- The PC adds a headless output to Hyprland: 3840x1080 or 5760x1080. Sunshine streams it with NVENC. The phone cuts it into two or three 16:9 panels and pins them in space.
+- Head tracking happens **on the phone**, over USB from the glasses. The PC never needs it, so turning the head costs no network delay.
+- The glasses cannot track position, only rotation.
+
+What our desktop must provide:
+- Create and remove a virtual output of any size on request, and make it streamable. This replaces the Hyprland scripts.
+- Treat each panel as its own camera on the canvas, so an app never straddles a cut and focus moves panel to panel.
+- Keep the stream format unchanged, so the existing client works as is.
+
+Later: the phone could send head direction back, so looking past the edge moves the canvas. That adds network delay to that motion only.
+
+Reuse: the client has no license file and links GPL `moonlight-common-c`. Keep it a separate program and copy nothing into this repo without the owner choosing a license for that part.
 
 ## Several people at once
-Each person has their own account, files, session and views. The owner expects the second person to **sit at the same PC**; streaming stays useful.
+The second person **streams with Moonlight**, while the owner is at the PC (or also streaming). A second local seat with its own monitor is not planned.
 
-- A second local seat needs its own monitor, keyboard/controller and audio output.
-- Linux seats are normally split by GPU. The tower has two: NVIDIA for seat one, and the AMD iGPU's motherboard outputs for seat two, with heavy apps rendered on the NVIDIA card. Alternative: DRM leasing of one NVIDIA output. Both unverified on this hardware.
-- Check whether seatd supports more than one seat; if not, elogind may be needed (affects R5).
+- Each person has their own account, files, session, virtual output, sound and input devices, plus their own streaming server instance or port.
+- One graphics card is enough: sessions render to virtual outputs, so no GPU per seat is needed.
+- Remote input must reach only that person's session. This is the part most likely to go wrong; test it first.
 - Shared limits: 12 GB VRAM, 32 GB RAM, 8 cores. Steam generally needs an account per player.
-- For streaming sessions, look at Wolf before building: https://games-on-whales.github.io/wolf/stable
+- Look at Wolf before building: https://games-on-whales.github.io/wolf/stable
 - Accounts protect against other users, not against an administrator.
