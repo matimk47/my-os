@@ -27,3 +27,9 @@ Format: decision / why / rejected / consequences and what would reopen it.
 - **Why:** Owner's answer.
 - **Rejected:** One toggle that also blocks dimming and blanking.
 - **Consequences:** The system must not sleep while an app is kept awake, but the screen may blank. Lid close, low battery and child processes remain open (R1).
+
+## ADR-005: Pinned base; kernel, GPU driver and apps roll on stable channels (2026-12-27)
+- **Decision:** The kernel, NVIDIA driver and user-facing apps track their latest stable upstream releases (no release candidates, betas or nightlies by default). Everything else stays on Devuan stable. A base library is updated ahead of Devuan only for a measured gain or a required feature or fix.
+- **Why:** Owner's choice, on the condition that newer libraries bring no meaningful performance. Expected to hold because Rust apps link most code statically and Proton ships its own libraries, but not measured here. North stars 2 and 3.
+- **Rejected:** Devuan testing/Ceres for the whole system (drift; NVIDIA's packages target Debian 13).
+- **Consequences:** Kernel and NVIDIA driver move as one tested pair. Known exception candidates: Mesa on AMD/Intel graphics (it is the GPU driver there, so it rolls), and PipeWire if a newer version fixes a real problem. Reopen if benchmarks (R9) show a base library costing real performance. Update sources and rollback: R5.
