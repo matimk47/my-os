@@ -3,7 +3,7 @@
 From the owner's notes. Precedence and edge behaviour are unsettled (R1).
 
 ## Feel
-A silent, instant-on digital typewriter. Pure `#000000` background. No wallpaper, dock, title bars, blur, shadows or animations. Full-screen tiling.
+A silent, instant-on digital typewriter. Pure `#000000` background. No wallpaper, dock, title bars, blur, shadows or animations. Windows live on a 2D canvas (ADR-007), which replaces the original full-screen tiling; tiling-style snapping is still wanted for keyboard use.
 
 Bar, ~20-24 px: `[1] [2] [3] | 2.4 W 84% (28h left) | Wi-Fi BT 14:22`. Wattage only when a battery exists; subtle cue for the active mode.
 

@@ -39,3 +39,15 @@ Format: decision / why / rejected / consequences and what would reopen it.
 - **Why:** Owner's request. Mesa is the GPU driver on AMD/Intel laptops.
 - **Rejected:** Updating them only when a problem appears (ADR-005's position).
 - **Consequences:** Prefer Devuan backports over self-built packages: on this date they had Mesa 26.1.6, PipeWire 1.6.9 and WirePlumber 0.5.12, so they trail upstream slightly. Both go through the same snapshot and rollback path (R5).
+
+## ADR-007: Prototype the desktop first, as one core with several views (2026-12-27)
+- **Decision:** Before installing any OS, prototype a 2D canvas desktop with controller support, running in a window on Artix. One compositor core owns windows, input, Keep Awake and Activities; views (canvas, console, glasses, 3D world) sit on top. The canvas comes first; 3D is always optional.
+- **Why:** The owner agreed to this order. Keep Awake and service toggles alone do not justify an OS; a spatial, controller-driven, multi-user desktop does. The desktop is also the costliest part, so it is tested first.
+- **Rejected:** Base OS first (delays the real test); Minecraft or any game as the only desktop (constant GPU load, and a crash would take the apps with it).
+- **Consequences:** Prototype code is allowed before the research exit criteria are met; code meant for the installed OS is not. **Stop gate:** after the prototype, the owner decides whether it beats Hyprland. If not, stop before the expensive part.
+
+## ADR-008: Everything works with a controller alone (2026-12-27)
+- **Decision:** Login, launching, window switching, settings, text entry and power must all be possible with only a controller.
+- **Why:** The owner uses the glasses with only a controller.
+- **Rejected:** A separate console mode bolted on later.
+- **Consequences:** Every feature needs a controller path before it counts as done. Text entry needs an on-screen keyboard and voice input. The hardware is a Steam Controller; do not depend on Steam running to read it.

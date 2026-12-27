@@ -2,7 +2,7 @@
 
 my-os: a minimal, cohesive Linux OS for one owner's gaming/dev tower and a future battery-first laptop. The repo's readers are agents. The owner does not read it.
 
-**Phase: research. Do not write OS code until the exit criteria in `PROJECT_ANCHOR.md` are met.** Docs, repo tooling and throwaway experiments (in a VM or outside the repo) are fine.
+**Phase: research and desktop prototype.** The prototype (ADR-007) may be written now. Code for the installed OS waits for the exit criteria in `PROJECT_ANCHOR.md`.
 
 ## Read
 1. `ROADMAP.md`, "Now" section: current state and next task.
@@ -17,6 +17,7 @@ Then only what the task needs:
 | `QUESTIONS.md` | Questions waiting for the owner |
 | `docs/architecture.md` | Planned stack and repo layout. Assumptions, not decisions. |
 | `docs/ux-spec.md` | Look, keybinds, modes, process states |
+| `docs/spatial.md` | Canvas, console, glasses and 3D views; several people at once |
 | `docs/gotchas.md` | Numbered traps. Check before designing a subsystem. |
 | `docs/apps.md` | Apps the owner needs, and their status |
 | `docs/hardware/tower.md` | Verified inventory of the dev/test machine |

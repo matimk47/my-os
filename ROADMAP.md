@@ -1,11 +1,19 @@
 # Roadmap
 
 ## Now
-- **State (2026-12-27):** R2 and the GPU half of R3 concluded: Devuan + NVIDIA's driver (ADR-003). Required apps recorded.
-- **Next:** R5 (init, updates, rollback, sandbox) with the rest of R3 (boot path, disk layout). Prototype Devuan in a VM with its image on `diskct`.
-- **Waiting on owner:** nothing blocking. The disk resize needs a go-ahead when Phase 0 starts.
+- **State (2026-12-27):** Direction set: a spatial, controller-driven, multi-user desktop (ADR-007, ADR-008). Base OS chosen (ADR-003).
+- **Next:** Step 1 below; collect the owner's reaction to DriftWM. Then step 2.
+- **Waiting on owner:** try DriftWM; Q10.
 
-Phases 0-6 come from the owner's plan and assume the stack in `docs/architecture.md`. Research may change them.
+## Order of work (ADR-007)
+1. **Try existing projects.** DriftWM nested in a window on Artix, built outside the repo. Record what feels good or bad in `docs/spatial.md`.
+2. **Prototype** our canvas with a Steam Controller, in a window on Artix. Settle R4 first: write our own, or fork.
+   **Stop gate:** the owner decides whether it beats Hyprland.
+3. **Base OS:** finish R5 and R3, then Phase 0 and Phase 4's update system on Devuan.
+4. **Activities and separate users**, including a second local seat.
+5. **Glasses view, then the 3D world.**
+
+The phases below come from the owner's original plan and hold the detail. Where their order differs, the list above wins.
 
 ## Phase 0: tower testbed
 Requires the exit criteria in `PROJECT_ANCHOR.md`. (The public repo was created early at the owner's request.)

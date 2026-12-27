@@ -14,7 +14,7 @@ Log findings under the item's heading with links and dates. When an item is conc
 | R8 | Input, fonts, media, localization | P1 | Open | Medium |
 | R9 | Benchmark methodology | P2 | Open | Low |
 
-Suggested order: R5, the rest of R3, R4, R1. R1 has no technical dependency and can run in parallel.
+Suggested order (ADR-007): R4, R1, then R5 and the rest of R3. R1 has no technical dependency and can run in parallel.
 
 ## Known conflicts in the plan
 
@@ -52,10 +52,10 @@ GPU part concluded (ADR-003). NVK still trails NVIDIA's driver in most games: ht
 Open: boot path (C2), LVM volume and rollback layout, building the NVIDIA module against the chosen kernel, keeping a fallback entry. Limine filesystems: https://github.com/Limine-Bootloader/Limine
 
 ## R4: build vs reuse
-Where custom ownership pays off, and where existing libraries avoid multi-month detours. Include the cost of a Smithay compositor against an existing compositor plus a custom shell. Leads: Smithay has `drm_syncobj` support (`src/wayland/drm_syncobj`), while niri's explicit sync issue #843 was still open on 2026-12-27. That matters on NVIDIA (gotcha 7).
+Where custom ownership pays off, and where existing libraries avoid multi-month detours. Include the cost of a Smithay compositor against an existing compositor plus a custom shell. Leads: Smithay has `drm_syncobj` support (`src/wayland/drm_syncobj`), while niri's explicit sync issue #843 was still open on 2026-12-27. That matters on NVIDIA (gotcha 7). First question now: write the canvas on Smithay, or fork DriftWM (`docs/spatial.md`)?
 
 ## R5: privilege, init, sandbox, updates
-Simplest model supporting three-state toggling, staged boot, decoupled kernel updates and easy rollback. Init candidates: OpenRC, custom PID 1, and dinit (which the owner's Artix already runs). Devuan packages sysvinit, OpenRC and runit; dinit was not in its index. Also decide whether `glibc-box` survives as an optional sandbox.
+Simplest model supporting three-state toggling, staged boot, decoupled kernel updates and easy rollback. Init candidates: OpenRC, custom PID 1, and dinit (which the owner's Artix already runs). Devuan packages sysvinit, OpenRC and runit; dinit was not in its index. Also decide whether `glibc-box` survives as an optional sandbox, and how two local seats work (`docs/spatial.md`).
 
 ## R6: laptop and XR
 Lunar Lake, future ARM64, cheap test laptop; sleep states; DP Alt Mode hotplug; battery metrics. Data: `docs/hardware/laptops.md`.

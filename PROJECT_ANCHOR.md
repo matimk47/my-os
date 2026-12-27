@@ -6,6 +6,8 @@ The owner uses Artix + Hyprland, builds games in Rust/Bevy and plays on Steam. T
 - Astal bar/widgets feel sluggish (GTK/GJS overhead).
 - Rolling updates break Hyprland, bars and configs independently.
 
+What makes it worth building: one PC that works as a desk computer, a console and a glasses setup, for several people at once (`docs/spatial.md`).
+
 Goal: one minimal, drift-free OS for a power tower and a battery-first laptop, with VITURE Pro 2 XR glasses support. Laptop ambition: better battery life than a MacBook Air M5.
 
 ## North stars (ranked; earlier wins conflicts)
@@ -19,7 +21,7 @@ Goal: one minimal, drift-free OS for a power tower and a battery-first laptop, w
 ## Non-goals
 - Writing a kernel or GPU driver
 - DRM streaming (Widevine), banking/attestation, kernel-level anti-cheat, Android runtime on the host
-- Persistent container daemons, telemetry, indexers, animations, blur, shadows
+- Persistent container daemons, telemetry, indexers, decorative animations, blur, shadows (camera movement in a spatial view is functional, not decoration)
 - A general-purpose distro or support commitments for arbitrary hardware
 - Multi-repo splits or heavy contributor infrastructure before a working baseline
 - Letting tower quirks dictate laptop architecture, or hypothetical laptops block the tower
@@ -38,8 +40,9 @@ Goal: one minimal, drift-free OS for a power tower and a battery-first laptop, w
 Draft behaviour for these is in `docs/ux-spec.md`.
 
 ## Exit criteria: research to development
+These gate code for the installed OS. The desktop prototype may start earlier (ADR-007).
 - [ ] Every P0 item in `RESEARCH.md` has an evidence-backed conclusion logged in `DECISIONS.md`
 - [ ] The concepts above are defined with no known contradictions
 - [x] Tower inventory recorded (`docs/hardware/tower.md`, `docs/apps.md`)
 - [ ] License, AI policy and privacy-scrubbing standard chosen (license done: ADR-002)
-- [ ] First vertical slice agreed: the smallest end-to-end thing that proves the architecture on real hardware
+- [x] First vertical slice agreed: canvas prototype with a controller (ADR-007)
