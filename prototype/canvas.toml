@@ -11,6 +11,11 @@ drift = 0            # stop at once when the hand stops
 max = 2.0
 min = 0.05
 
+[decorations]
+border_width = 8                    # shrinks with the zoom; thick enough for the overview
+border_color = "#c4c8cc"            # quiet, close to the background
+border_color_focused = "#ff7a00"    # must stand out on light and dark windows alike
+
 [keybindings]
 "mod+left" = "center-nearest left"
 "mod+right" = "center-nearest right"

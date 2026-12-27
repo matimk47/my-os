@@ -40,6 +40,7 @@ First reaction to DriftWM: "cool", with these changes. All are requirements for 
 
 6. Panning must work at every zoom, including when windows cover the whole screen. DriftWM's nested defaults fail this: they only pan on empty canvas, and Alt + drag moves the window. The lab config now pans with Alt + drag or a middle drag anywhere, and moves windows with Alt + Shift + drag.
 7. With a controller, zoom is always around the middle of the screen, works over windows, and never depends on the pointer.
+8. The focused window is obvious at a glance, at every zoom. The prototype uses a thick orange border and pale gray for the rest; checked in screenshots at 100%, 48% and 30% with dark and white windows. DriftWM shrinks the border with the zoom; our own version should keep it a constant width on screen. Fading unfocused windows was tried and dropped: it does nothing for white windows and would dim a video playing beside the focused one.
 
 **ran:** the first five work in DriftWM through settings plus a small IPC helper in the local lab folder (`canvas-ctl`). Checked with 11 windows on a grid; drift was only set to 0, not tested by hand. Choices made there: the overview takes the nine windows nearest the focused one; zoom stops at 200%; settling is off while zoomed out, never triggers without a prior movement, and waits until the pointer rests too. A button held perfectly still for a second still triggers it, because DriftWM does not report buttons; our own version must check that. On uneven layouts the overview is a bounding box, not a tidy grid.
 
