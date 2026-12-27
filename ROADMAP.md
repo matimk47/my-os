@@ -3,7 +3,7 @@
 ## Now
 - **State (2026-12-27):** Direction set: a spatial, controller-driven, multi-user desktop (ADR-007, ADR-008). Base OS chosen (ADR-003).
 - **Next:** R4 (write our canvas on Smithay, or fork DriftWM), then step 2 below. Requirements from the owner's first DriftWM trial are in `docs/spatial.md`.
-- **Waiting on owner:** second DriftWM trial with their changes added; is settling after a second good or annoying?
+- **Waiting on owner:** nothing blocking. They confirmed the changed DriftWM feels good (2026-12-27), panning included. No separate verdict yet on settling after a second.
 
 ## Order of work (ADR-007)
 1. **Try existing projects.** DriftWM nested in a window on Artix, built outside the repo. Record what feels good or bad in `docs/spatial.md`.
