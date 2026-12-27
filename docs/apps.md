@@ -27,10 +27,14 @@ The owner's preference (2026-12-27): all Spotify features without the Spotify ap
 - **Open:** redistribution terms. Until checked, the user downloads it; we do not bundle it.
 
 ## Craft apps
-Open-source Rust apps by ArtCraft (GitHub org `storytold`), mostly Apache-2.0. The owner "kinda needs" them (2026-12-27) but has not said which; none were found installed on Artix.
+Open-source Rust apps by ArtCraft (GitHub org `storytold`), mostly Apache-2.0. They are the owner's only document and image editors (2026-12-27).
+
+- **Must: PdfCraft.** Most used, and the default PDF app on Artix.
+- **Install by default on the personal list** (all installed on Artix from the AUR): photocraft, lightcraft, vectorcraft, wordcraft, gridcraft, deckcraft, designcraft, effectcraft, soundcraft. Together with PdfCraft about 3.2 GB.
 
 - Inspected x86_64 `.deb`s on that date: craft-launcher, photocraft, lightcraft, wordcraft, gridcraft, deckcraft, pdfcraft, figcraft, cadcraft, materialcraft, soundcraft, anicraft, fontcraft, stencilcraft, craft-anything. All need glibc 2.35 (have 2.41) and Vulkan or EGL, plus ordinary system libraries.
-- Not inspected: vectorcraft, designcraft, loopcraft, filmcraft, effectcraft, texturecraft. `artcraft` itself publishes a `.deb`; its dependencies were not checked.
+- vectorcraft, designcraft, effectcraft: only the Artix binaries were checked for their glibc needs (also within 2.41), not the `.deb`s.
+- Not inspected: loopcraft, filmcraft, texturecraft. `artcraft` itself publishes a `.deb`; its dependencies were not checked.
 - `craft-launcher` installs the suite. Prefer it over packaging each app; check how it updates apps and whether it runs in the background.
 - Young and fast-moving (most are 0.x), so keep the previous version when updating.
-- R4 lead: `pdfcraft` and `craft-libs` might supply parts for our reader.
+- R4 lead: PdfCraft already covers PDF, so our reader may not need PDF support at all. `craft-libs` might supply parts.
