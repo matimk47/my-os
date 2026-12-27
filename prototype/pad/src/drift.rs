@@ -6,7 +6,8 @@ use std::os::unix::net::UnixStream;
 
 pub const SETTLED_ZOOM: f64 = 0.95;
 const PADDING: f64 = 60.0;
-const MAX_ZOOM: f64 = 2.0;
+pub const MAX_ZOOM: f64 = 2.0;
+pub const MIN_ZOOM: f64 = 0.05;
 
 pub type Point = (f64, f64);
 
@@ -72,6 +73,11 @@ impl State {
         })
     }
 
+    pub fn window_at(&self, p: Point) -> bool {
+        self.windows.iter().any(|w| {
+            (w.pos.0 - p.0).abs() <= w.size.0 / 2.0 && (w.pos.1 - p.1).abs() <= w.size.1 / 2.0
+        })
+    }
     pub fn nearest(&self, to: Point) -> Option<&Window> {
         self.windows
             .iter()
@@ -189,6 +195,20 @@ impl Ipc {
             c["Cursor"]["x"].as_f64().unwrap_or(0.0),
             c["Cursor"]["y"].as_f64().unwrap_or(0.0),
         ))
+    }
+    /// Scrolling over empty canvas is a zoom towards the pointer in DriftWM, so ask first.
+    pub fn pointer_on_app(&mut self) -> Result<bool> {
+        let s = self.state()?;
+        let c = self.call(json!("Cursor"))?;
+        let at = (
+            c["Cursor"]["canvas"]["x"].as_f64(),
+            c["Cursor"]["canvas"]["y"].as_f64(),
+        );
+        Ok(s.fullscreen || s.launcher || matches!(at, (Some(x), Some(y)) if s.window_at((x, y))))
+    }
+    /// Change the zoom around the middle of the screen.
+    pub fn zoom(&mut self, z: f64) -> Result<()> {
+        self.call(json!({ "Zoom": z })).map(drop)
     }
     pub fn go(&mut self, view: Option<(Point, f64)>) -> Result<()> {
         let Some((camera, zoom)) = view else {

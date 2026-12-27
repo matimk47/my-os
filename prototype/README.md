@@ -20,7 +20,10 @@ The user must be able to read `/dev/input` and write `/dev/uinput`. On Hyprland,
 |---|---|
 | Left stick | Pan |
 | D-pad | Focus and center the window in that direction |
-| Right touchpad | Pointer. Right stick then scrolls. Without a touchpad the right stick points. |
+| Right stick up / down | Zoom in / out around the middle of the screen, wherever the pointer is. Lands on 100% when close. |
+| Right touchpad | Pointer |
+| Left touchpad | Scroll the app under the pointer. Does nothing over empty canvas. |
+| Without touchpads | Right stick points, LB + right stick zooms, no scrolling |
 | Right / left trigger | Left / right click |
 | Y | Overview of up to nine windows, and back |
 | A | Enter; in the overview, go to the window |
@@ -47,7 +50,10 @@ In a fullscreen app the controller belongs to that app, except Home. Keyboard an
 printf 'btn Y 1\nwait 600\naxis Lx 1\nwait 300\n' | WAYLAND_DISPLAY=wayland-2 pad --script
 ```
 
-**ran** 2026-12-27 on the tower through `--script`: every control above except LB + X and scrolling (left stick click ran, its effect was not checked); idle over 5 s was 0 wakeups and 3.5 MB. **Not run:** reading a physical controller, and moving the real pointer.
+**ran** 2026-12-27 on the tower:
+- Physical Steam Controller, by the owner, before zoom moved to the right stick: "works great", pointer too fast (since halved).
+- Through `--script`: every control except LB + X. Left stick click ran, but its effect was not checked. Idle over 5 s was 0 wakeups and 3.5 MB.
+- **Not run:** scrolling with the physical left touchpad.
 
 ## Known gaps
 - No text entry yet.
