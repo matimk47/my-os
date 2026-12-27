@@ -33,3 +33,9 @@ Format: decision / why / rejected / consequences and what would reopen it.
 - **Why:** Owner's choice, on the condition that newer libraries bring no meaningful performance. Expected to hold because Rust apps link most code statically and Proton ships its own libraries, but not measured here. North stars 2 and 3.
 - **Rejected:** Devuan testing/Ceres for the whole system (drift; NVIDIA's packages target Debian 13).
 - **Consequences:** Kernel and NVIDIA driver move as one tested pair. Known exception candidates: Mesa on AMD/Intel graphics (it is the GPU driver there, so it rolls), and PipeWire if a newer version fixes a real problem. Reopen if benchmarks (R9) show a base library costing real performance. Update sources and rollback: R5.
+
+## ADR-006: Mesa and PipeWire also roll (2026-12-27, amends ADR-005)
+- **Decision:** Mesa and PipeWire (with WirePlumber) join the kernel, GPU driver and apps in tracking newer stable releases, on every machine.
+- **Why:** Owner's request. Mesa is the GPU driver on AMD/Intel laptops.
+- **Rejected:** Updating them only when a problem appears (ADR-005's position).
+- **Consequences:** Prefer Devuan backports over self-built packages: on this date they had Mesa 26.1.6, PipeWire 1.6.9 and WirePlumber 0.5.12, so they trail upstream slightly. Both go through the same snapshot and rollback path (R5).

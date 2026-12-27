@@ -10,6 +10,7 @@ Owner's list, 2026-12-27. "Packaged" means seen in the package index or release 
 | Music | Spotify Soloist behind our own small UI | Must | Linux x86_64 build exists, not run yet. See below. Fallbacks: `spotify-player` (in use on Artix), Spotify `.deb`. |
 | File sharing | LocalSend or equivalent | Must | Official `.deb`, AppImage and musl CLI, 1.19.1 |
 | Passwords | KeePassXC (in use on Artix) | Must | Packaged, 2.7.10 |
+| Creative and office | Craft apps (ArtCraft / storytold) | Must | Official `.deb`s, not run yet. See below. |
 | Games | Lutris, or a small custom launcher | Must | Packaged in contrib, 0.5.19 |
 | Games | Steam | Nice to have | Valve `.deb`; `steam-installer` in contrib |
 
@@ -24,3 +25,12 @@ The owner's preference (2026-12-27): all Spotify features without the Spotify ap
 - **Security:** the WebSocket has no authentication. Bind to loopback only.
 - **Privacy:** no option to disable its crash reporter yet (issue #34).
 - **Open:** redistribution terms. Until checked, the user downloads it; we do not bundle it.
+
+## Craft apps
+Open-source Rust apps by ArtCraft (GitHub org `storytold`), mostly Apache-2.0. The owner "kinda needs" them (2026-12-27) but has not said which; none were found installed on Artix.
+
+- Inspected x86_64 `.deb`s on that date: craft-launcher, photocraft, lightcraft, wordcraft, gridcraft, deckcraft, pdfcraft, figcraft, cadcraft, materialcraft, soundcraft, anicraft, fontcraft, stencilcraft, craft-anything. All need glibc 2.35 (have 2.41) and Vulkan or EGL, plus ordinary system libraries.
+- Not inspected: vectorcraft, designcraft, loopcraft, filmcraft, effectcraft, texturecraft. `artcraft` itself publishes a `.deb`; its dependencies were not checked.
+- `craft-launcher` installs the suite. Prefer it over packaging each app; check how it updates apps and whether it runs in the background.
+- Young and fast-moving (most are 0.x), so keep the previous version when updating.
+- R4 lead: `pdfcraft` and `craft-libs` might supply parts for our reader.
